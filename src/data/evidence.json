@@ -1,0 +1,86 @@
+{
+  "hall": [
+    { "id": "e_hall_1", "name": "Грязный след ботинка", "description": "След на лестнице. Размер совпадает с обувью Доктора Франка.", "type": "plot", "isHidden": true },
+    { "id": "e_hall_2", "name": "Порванный авиабилет", "description": "Билет в Аргентину на имя Ричарда на завтрашнее утро.", "type": "fake", "isHidden": true },
+    { "id": "e_hall_3", "name": "Разбитые карманные часы", "description": "Стрелки замерли на 23:50.", "type": "fake", "isHidden": true },
+    { "id": "e_hall_4", "name": "Оккультный символ", "description": "Свежевыцарапанный на внутренней стороне входной двери символ.", "type": "atmosphere", "isHidden": true }
+  ],
+  "library": [
+    { "id": "e_lib_1", "name": "Раздавленный стеклянный флакон", "description": "Под креслом. Содержит остатки медицинского раствора (морфина).", "type": "plot", "isHidden": true },
+    { "id": "e_lib_2", "name": "Мятая записка", "description": "'Ты заплатишь за то, что сделал с моим сыном' почерком Алисы.", "type": "fake", "isHidden": true },
+    { "id": "e_lib_3", "name": "Пустая бутылка виски", "description": "Дешевый виски и лужа рвоты за диваном.", "type": "fake", "isHidden": true },
+    { "id": "e_lib_4", "name": "Книга по демонологии", "description": "Открыта, одна страница вырвана с корнем.", "type": "atmosphere", "isHidden": true }
+  ],
+  "kitchen": [
+    { "id": "e_kit_1", "name": "Золотые часы Доктора", "description": "Спрятаны в кармане забытого фартука горничной Марии.", "type": "plot", "isHidden": true },
+    { "id": "e_kit_2", "name": "Окровавленный тесак", "description": "В раковине. Кровь свиная, но выглядит как орудие убийства.", "type": "fake", "isHidden": true },
+    { "id": "e_kit_3", "name": "Чек на крысиный яд", "description": "Куплен Альбертом неделю назад. Яд - мышьяк.", "type": "fake", "isHidden": true },
+    { "id": "e_kit_4", "name": "Разбитая чашка", "description": "Остатки остывшего чая на полу.", "type": "fake", "isHidden": true }
+  ],
+  "dining": [
+    { "id": "e_din_1", "name": "Полуобгоревшие документы", "description": "В камине. Финансовые махинации с подписью Элеоноры.", "type": "plot", "isHidden": true },
+    { "id": "e_din_2", "name": "Белый порошок", "description": "На краю тарелки Ричарда. Это чистый кокаин.", "type": "fake", "isHidden": true },
+    { "id": "e_din_3", "name": "Порванное ожерелье", "description": "Жемчужины рассыпаны под столом после ссоры.", "type": "fake", "isHidden": true },
+    { "id": "e_din_4", "name": "Упаковка от снотворного", "description": "Элеонора подкидывала его Артуру, но яд был другим.", "type": "fake", "isHidden": true }
+  ],
+  "study": [
+    { "id": "e_stu_1", "name": "Царапины на задвижке", "description": "Микро-царапины и капля воска на полу. Дверь заперли леской снаружи.", "type": "plot", "isHidden": true },
+    { "id": "e_stu_2", "name": "Анализ скальпеля", "description": "Крови на лезвии почти нет (труп не кровоточит).", "type": "plot", "isHidden": true },
+    { "id": "e_stu_3", "name": "Ключ от кабинета", "description": "Засыпан золой в камине (скинут сверху из печной трубы).", "type": "plot", "isHidden": true },
+    { "id": "e_stu_4", "name": "Поддельное завещание", "description": "В ящике стола. Всё переписано на племянника Лоуренса.", "type": "fake", "isHidden": true }
+  ],
+  "bedroom": [
+    { "id": "e_bed_1", "name": "Комки влажной грязи", "description": "От ботинок возле кровати (Доктор топтался здесь в 23:15).", "type": "plot", "isHidden": true },
+    { "id": "e_bed_2", "name": "Открытый пустой сейф", "description": "Дверца не взломана, а открыта кодом.", "type": "plot", "isHidden": true },
+    { "id": "e_bed_3", "name": "Револьвер 38 калибра", "description": "Спрятан под подушкой. Заряжен.", "type": "fake", "isHidden": true },
+    { "id": "e_bed_4", "name": "Документы на развод", "description": "Подписанные Артуром документы на развод с Элеонорой.", "type": "fake", "isHidden": true }
+  ],
+  "bathroom": [
+    { "id": "e_bat_1", "name": "Использованный шприц", "description": "В мусорном ведре и капли крови на раковине.", "type": "plot", "isHidden": true },
+    { "id": "e_bat_2", "name": "Пустая ампула из-под Дигоксина", "description": "Закатилась за унитаз (Вдова выронила её).", "type": "plot", "isHidden": true },
+    { "id": "e_bat_3", "name": "Окровавленные ватные тампоны", "description": "У кого-то шла кровь из носа от кокаина.", "type": "fake", "isHidden": true },
+    { "id": "e_bat_4", "name": "Жуткая надпись помадой", "description": "На зеркале: 'Он всё видит'.", "type": "atmosphere", "isHidden": true }
+  ],
+  "attic": [
+    { "id": "e_att_1", "name": "Кусок рыболовной лески", "description": "Застрял между кирпичами печной трубы на крыше.", "type": "plot", "isHidden": true },
+    { "id": "e_att_2", "name": "Тайный алтарь Альберта", "description": "Фото Вдовы, украденное белье, выколотые глаза на фото Артура.", "type": "fake", "isHidden": true },
+    { "id": "e_att_3", "name": "Дневник первой жены", "description": "Пишет, что Артур — дьявол во плоти.", "type": "fake", "isHidden": true },
+    { "id": "e_att_4", "name": "Мертвый голубь", "description": "С перерезанным горлом.", "type": "atmosphere", "isHidden": true }
+  ],
+  "basement": [
+    { "id": "e_bas_1", "name": "Взломанный ящик", "description": "Из-под ожерелья личной коллекции Артура.", "type": "plot", "isHidden": true },
+    { "id": "e_bas_2", "name": "Журнал охранной системы", "description": "Логи за период с 23:30 до 00:00 были вручную удалены.", "type": "plot", "isHidden": true },
+    { "id": "e_bas_3", "name": "Ржавая монтировка", "description": "Со следами красной краски.", "type": "fake", "isHidden": true },
+    { "id": "e_bas_4", "name": "Лужа машинного масла", "description": "Возле лестницы, выглядит как смертельная ловушка.", "type": "fake", "isHidden": true }
+  ],
+  "cellar": [
+    { "id": "e_cel_1", "name": "Разбитая бутылка вина", "description": "Вино 1890 года. Лужа похожа на кровь.", "type": "fake", "isHidden": true },
+    { "id": "e_cel_2", "name": "Запонка с инициалами 'R.B.'", "description": "Ричард Блэк потерял её здесь.", "type": "plot", "isHidden": true },
+    { "id": "e_cel_3", "name": "Скомканная карта", "description": "Схема тайников Садовника с крестиком на заднем дворе.", "type": "fake", "isHidden": true },
+    { "id": "e_cel_4", "name": "Запертый сундук", "description": "Доносится слабое царапанье (там крысы).", "type": "atmosphere", "isHidden": true }
+  ],
+  "conservatory": [
+    { "id": "e_con_1", "name": "Следы химических реактивов", "description": "На земле стеклянные колбы нарко-лаборатории.", "type": "plot", "isHidden": true },
+    { "id": "e_con_2", "name": "Бриллиантовая серьга", "description": "В кустах папоротника (Элеонора потеряла).", "type": "plot", "isHidden": true },
+    { "id": "e_con_3", "name": "Разорванная блузка", "description": "Шелковая ткань, намекающая на насилие.", "type": "fake", "isHidden": true },
+    { "id": "e_con_4", "name": "Садовые ножницы", "description": "Со следами странной слизи (сок ядовитого растения).", "type": "fake", "isHidden": true }
+  ],
+  "garden": [
+    { "id": "e_gar_1", "name": "Куча окурков", "description": "Возле стены, откуда открывается вид на дымоход (Садовник стоял здесь в 23:40).", "type": "plot", "isHidden": true },
+    { "id": "e_gar_2", "name": "Свежевырытая яма", "description": "В форме человеческой могилы (тайник для наркотиков).", "type": "fake", "isHidden": true },
+    { "id": "e_gar_3", "name": "Кусок плаща", "description": "Зацепился за колючую проволоку забора.", "type": "fake", "isHidden": true },
+    { "id": "e_gar_4", "name": "Окровавленный кусок мяса", "description": "Брошен собакам, которых кто-то отравил.", "type": "atmosphere", "isHidden": true }
+  ],
+  "billiard": [
+    { "id": "e_bil_1", "name": "Дорожка белого порошка", "description": "Кокаин на бортике бильярдного стола.", "type": "plot", "isHidden": true },
+    { "id": "e_bil_2", "name": "Долговые расписки", "description": "Расписки Лоуренса мафии на 2 млн долларов.", "type": "fake", "isHidden": true },
+    { "id": "e_bil_3", "name": "Книга по анатомии", "description": "Закладка на 'Смертельные удары в сердце'.", "type": "fake", "isHidden": true },
+    { "id": "e_bil_4", "name": "Сломанный кий", "description": "Сломан пополам в приступе кокаиновой ярости.", "type": "atmosphere", "isHidden": true }
+  ],
+  "garage": [
+    { "id": "e_gag_1", "name": "Бриллиантовое колье", "description": "Спрятано под запасным колесом машины (Лоуренсом).", "type": "plot", "isHidden": true },
+    { "id": "e_gag_2", "name": "Перерезанный шланг", "description": "Тормозной шланг машины Артура перерезан.", "type": "fake", "isHidden": true },
+    { "id": "e_gag_3", "name": "Спортивная сумка с деньгами", "description": "Пачки наличных Садовника.", "type": "fake", "isHidden": true },
+    { "id": "e_gag_4", "name": "Мокрые грязные перчатки", "description": "Доказывают, что садовник был под дождем.", "type": "plot", "isHidden": true }
+  ]
+}
