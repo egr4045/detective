@@ -21,10 +21,16 @@ function toggleMute() {
   muted.value = !muted.value
   audio.setMuted(muted.value)
 }
+function hideImg(e: Event) { (e.target as HTMLImageElement).style.display = 'none' }
+
 onMounted(() => {
-  const start = () => { audio.ensureStarted().then(() => audio.startAmbient()) }
+  audio.setLocation(game.currentLoc.id)
+  const start = () => { audio.ensureStarted() } // эмбиент стартует с первого жеста
   window.addEventListener('pointerdown', start, { once: true })
   window.addEventListener('keydown', start, { once: true })
+
+  // эмбиент следует за текущей локацией
+  watch(() => game.currentLoc.id, (loc) => audio.setLocation(loc))
 
   // проигрываем sfx для каждого нового события движка
   let seen = 0
@@ -91,6 +97,7 @@ function submitImprov() {
       <div>
         <div class="panel">
           <div class="thead">
+            <img v-if="game.thread.portrait" :src="game.thread.portrait" class="thread-avatar" alt="" @error="hideImg" />
             <h2 :style="{ color: game.thread.color }">{{ game.thread.name }}</h2>
             <span class="muted">— {{ game.thread.subtitle }}</span>
             <div class="skills">
@@ -230,6 +237,7 @@ function submitImprov() {
       <div class="modal">
         <button class="close" @click="game.npcOpen = null">✕</button>
         <h2>{{ npcNode.name }}</h2>
+        <img v-if="npcNode.portrait" :src="npcNode.portrait" class="npc-portrait" alt="" @error="hideImg" />
         <p class="muted">{{ npcNode.desc }}</p>
         <div class="dialogue">
           <div v-for="(d, i) in npcNode.dialogue" :key="i">

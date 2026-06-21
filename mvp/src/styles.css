@@ -252,6 +252,18 @@ textarea { width: 100%; background: var(--bg2); color: var(--ink); border: 1px s
 /* Кнопка звука */
 .mute { padding: 6px 10px; }
 
+/* Портреты персонажей (VIS-2) */
+.thread-avatar {
+  width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: 50% 26%;
+  border: 1px solid var(--line); filter: grayscale(0.35) contrast(1.05);
+  align-self: center; flex: 0 0 auto;
+}
+.npc-portrait {
+  width: 100%; max-height: 280px; object-fit: cover; object-position: 50% 20%;
+  border-radius: 8px; border: 1px solid var(--line); margin: 0 0 12px; display: block;
+  filter: grayscale(0.22) contrast(1.05);
+}
+
 /* ══════════════ VIS-1: слоистая 2.5D-сцена ══════════════ */
 .stage {
   position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;

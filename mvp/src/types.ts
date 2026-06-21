@@ -35,6 +35,7 @@ export interface GameNode {
   // npc
   dialogue?: { q: string; a: string }[]
   press?: { label: string; skill: SkillKey; dc: number; gives: string[] }
+  portrait?: string // путь к портрету NPC
   // puzzle (inspect)
   puzzle?: { prompt: string; hint: string }
   // conclusion
@@ -50,6 +51,7 @@ export interface Thread {
   color: string
   skills: Record<SkillKey, number>
   start: string
+  portrait?: string // путь к портрету/листу персонажа
 }
 
 export interface Location {

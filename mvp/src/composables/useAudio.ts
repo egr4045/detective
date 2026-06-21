@@ -1,12 +1,11 @@
-// VIS-0: процедурный звук через WebAudio — без файлов, полностью self-contained.
-// Реальные сэмплы (Howler + дождь/джаз/озвучка) подключим в VIS-2/VIS-3,
-// сохранив этот же интерфейс play()/ambient.
+// VIS-0/VIS-2: процедурный звук через WebAudio — без файлов, полностью self-contained.
+// sfx на события ленты + АТМОСФЕРНЫЙ ЭМБИЕНТ ПОД ЛОКАЦИЮ (морг/маяк/участок) с кросс-фейдом.
+// Реальные сэмплы (Howler + дождь/джаз/озвучка) подключим позже на этот же интерфейс.
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
 let muted = false
 let noiseBuf: AudioBuffer | null = null
-let ambient: { stop: () => void } | null = null
 
 function ac(): AudioContext {
   if (!ctx) {
@@ -29,7 +28,7 @@ function noise(): AudioBuffer {
   return noiseBuf
 }
 
-function tone(freq: number, dur: number, type: OscillatorType = 'sine', gain = 0.2, slideTo?: number) {
+function tone(freq: number, dur: number, type: OscillatorType = 'sine', gain = 0.2, slideTo?: number, dest?: AudioNode) {
   try {
     const c = ac(), t = c.currentTime
     const o = c.createOscillator(), g = c.createGain()
@@ -39,10 +38,10 @@ function tone(freq: number, dur: number, type: OscillatorType = 'sine', gain = 0
     g.gain.setValueAtTime(0.0001, t)
     g.gain.exponentialRampToValueAtTime(gain, t + 0.012)
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-    o.connect(g).connect(master!)
+    o.connect(g).connect(dest ?? master!)
     o.start(t)
     o.stop(t + dur + 0.03)
-  } catch { /* no audio ctx yet */ }
+  } catch { /* */ }
 }
 
 function burst(dur: number, freq: number, gain = 0.3, q = 1, type: BiquadFilterType = 'bandpass') {
@@ -58,11 +57,10 @@ function burst(dur: number, freq: number, gain = 0.3, q = 1, type: BiquadFilterT
   } catch { /* */ }
 }
 
-// ── палитра sfx ──────────────────────────────────────────────────────────────
+// ── палитра sfx (события ленты) ──────────────────────────────────────────────
 const sfx = {
   click: () => tone(880, 0.04, 'square', 0.06),
   dice: () => {
-    // клаттер кубика: несколько коротких щелчков + финальный «стук»
     for (let i = 0; i < 6; i++) setTimeout(() => burst(0.05, 1200 + Math.random() * 1500, 0.18, 2), i * 80)
     setTimeout(() => { burst(0.1, 300, 0.35, 1, 'lowpass'); tone(180, 0.12, 'sine', 0.12) }, 560)
   },
@@ -74,58 +72,105 @@ const sfx = {
   stinger: () => { tone(70, 1.3, 'sawtooth', 0.16); tone(104, 1.3, 'sawtooth', 0.1) },
 }
 
-// событие из ленты движка → звук
 const EVENT_SFX: Record<string, () => void> = {
-  roll: sfx.dice,
-  clue: sfx.clue,
-  conclusion: sfx.reveal,
-  combo: sfx.stamp,
-  handoff: sfx.stamp,
-  puzzle: sfx.clue,
-  improv: sfx.click,
-  accuse: sfx.stinger,
-  enter: sfx.step,
-  phase: sfx.reveal,
+  roll: sfx.dice, clue: sfx.clue, conclusion: sfx.reveal, combo: sfx.stamp,
+  handoff: sfx.stamp, puzzle: sfx.clue, improv: sfx.click, accuse: sfx.stinger,
+  enter: sfx.step, phase: sfx.reveal,
+}
+function play(eventType: string) { EVENT_SFX[eventType]?.() }
+
+// ── атмосферный эмбиент под локацию ──────────────────────────────────────────
+interface Bed { gain: GainNode; stop: () => void }
+let bed: Bed | null = null
+let started = false
+let wantedLoc = 'morgue'
+
+// слой дождя (шум через полосовой фильтр + лёгкий LFO), подключённый к узлу bed
+function rainLayer(dest: GainNode, hp: number, lp: number, gain: number): () => void {
+  const c = ac()
+  const src = c.createBufferSource(); src.buffer = noise(); src.loop = true
+  const h = c.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = hp
+  const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = lp
+  const g = c.createGain(); g.gain.value = gain
+  src.connect(h).connect(l).connect(g).connect(dest)
+  const lfo = c.createOscillator(), lg = c.createGain()
+  lfo.frequency.value = 0.18; lg.gain.value = Math.min(900, lp * 0.2)
+  lfo.connect(lg).connect(l.frequency); lfo.start(); src.start()
+  return () => { try { src.stop(); lfo.stop() } catch { /* */ } }
 }
 
-function play(eventType: string) {
-  EVENT_SFX[eventType]?.()
+// низкий гул-дрон
+function droneLayer(dest: GainNode, freq: number, gain: number): () => void {
+  const c = ac()
+  const o = c.createOscillator(), g = c.createGain()
+  o.type = 'sine'; o.frequency.value = freq; g.gain.value = gain
+  o.connect(g).connect(dest); o.start()
+  return () => { try { o.stop() } catch { /* */ } }
 }
 
-async function ensureStarted() {
+function every(ms: number, fn: () => void): () => void {
+  const id = setInterval(fn, ms)
+  return () => clearInterval(id)
+}
+
+// разовые атмосферные звуки
+const foghorn = () => { tone(92, 2.2, 'sawtooth', 0.10); tone(138, 2.2, 'sine', 0.05) } // «последний гудок»
+const drip = () => tone(1400 + Math.random() * 400, 0.12, 'sine', 0.05)
+const clockTick = () => burst(0.03, 2200, 0.05, 3)
+
+function buildBed(loc: string): Bed {
+  const c = ac()
+  const g = c.createGain(); g.gain.value = 0.0001; g.connect(master!)
+  const cleanups: Array<() => void> = []
+  if (loc === 'scene') {
+    // маяк: тяжёлый ливень + периодический гудок
+    cleanups.push(rainLayer(g, 300, 7000, 0.085))
+    cleanups.push(every(12000, foghorn))
+    setTimeout(foghorn, 1500)
+  } else if (loc === 'morgue') {
+    // морг: приглушённый дождь за стеной + холодный гул + капель
+    cleanups.push(rainLayer(g, 600, 2400, 0.022))
+    cleanups.push(droneLayer(g, 52, 0.05))
+    cleanups.push(every(5200, drip))
+  } else if (loc === 'precinct') {
+    // участок: ровный дождь + тиканье часов
+    cleanups.push(rainLayer(g, 420, 2600, 0.04))
+    cleanups.push(every(1000, clockTick))
+  } else {
+    cleanups.push(rainLayer(g, 420, 5500, 0.05))
+  }
+  return { gain: g, stop: () => cleanups.forEach((fn) => fn()) }
+}
+
+function applyBed(loc: string) {
   try {
-    const c = ac()
-    if (c.state === 'suspended') await c.resume()
-  } catch { /* */ }
-}
-
-function startAmbient() {
-  if (ambient) return
-  try {
-    const c = ac(), t = c.currentTime
-    const src = c.createBufferSource(); src.buffer = noise(); src.loop = true
-    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5500
-    const g = c.createGain(); g.gain.value = 0.0001
-    src.connect(hp).connect(lp).connect(g).connect(master!)
-    // лёгкий «дрейф» дождя
-    const lfo = c.createOscillator(), lg = c.createGain()
-    lfo.frequency.value = 0.18; lg.gain.value = 900
-    lfo.connect(lg).connect(lp.frequency)
-    lfo.start(); src.start()
-    g.gain.exponentialRampToValueAtTime(0.05, t + 2.5)
-    ambient = {
-      stop: () => {
-        const now = c.currentTime
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 1)
-        setTimeout(() => { try { src.stop(); lfo.stop() } catch { /* */ } }, 1100)
-        ambient = null
-      },
+    const c = ac(), now = c.currentTime
+    const nb = buildBed(loc)
+    nb.gain.gain.exponentialRampToValueAtTime(1, now + 1.6) // фейд-ин
+    const old = bed
+    bed = nb
+    if (old) {
+      old.gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2) // фейд-аут
+      setTimeout(() => old.stop(), 1300)
     }
   } catch { /* */ }
 }
 
-function stopAmbient() { ambient?.stop() }
+// меняем локацию (вызывается из watcher); до старта аудио — только запоминаем
+function setLocation(loc: string) {
+  wantedLoc = loc
+  if (started) applyBed(loc)
+}
+
+async function ensureStarted() {
+  if (started) return
+  try {
+    const c = ac()
+    if (c.state === 'suspended') await c.resume()
+    started = true
+    applyBed(wantedLoc)
+  } catch { /* */ }
+}
 
 function setMuted(v: boolean) {
   muted = v
@@ -134,5 +179,5 @@ function setMuted(v: boolean) {
 function isMuted() { return muted }
 
 export function useAudio() {
-  return { ensureStarted, startAmbient, stopAmbient, play, sfx, setMuted, isMuted }
+  return { ensureStarted, setLocation, play, sfx, setMuted, isMuted }
 }

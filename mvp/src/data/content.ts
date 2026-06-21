@@ -18,6 +18,7 @@ export const THREADS: Record<string, Thread> = {
     color: '#7fb0c8',
     skills: { obs: 3, ded: 3, con: 0, prs: 1 },
     start: 'morgue',
+    portrait: '/assets/characters/expert.png',
   },
   cop: {
     id: 'cop',
@@ -26,6 +27,7 @@ export const THREADS: Record<string, Thread> = {
     color: '#c8a87f',
     skills: { obs: 3, ded: 1, con: 1, prs: 3 },
     start: 'scene',
+    portrait: '/assets/characters/cop.png',
   },
 }
 
@@ -110,6 +112,7 @@ export const NODES: Record<string, GameNode> = {
     type: 'npc',
     name: 'Санитар Дойл',
     desc: 'Принимал тело ночью. Нервничает.',
+    portrait: '/assets/characters/doyle.png',
     dialogue: [
       { q: '«Что скажете о теле?»', a: '«Обычная утопленница, как в протоколе. Чего ещё?»' },
       { q: '«Кто привёз её?»', a: '«Портовые. Ночью. Я только расписался.»' },
@@ -185,6 +188,7 @@ export const NODES: Record<string, GameNode> = {
     type: 'npc',
     name: 'Капитан порта Морл',
     desc: 'Пришёл «дать показания». Слишком спокоен.',
+    portrait: '/assets/characters/captain.png',
     hidden: true,
     dialogue: [
       { q: '«Знали Веру Лэнг?»', a: '«Пела в «Синем попугае». Трагедия. Чем могу помочь?»' },
