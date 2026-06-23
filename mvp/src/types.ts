@@ -64,6 +64,7 @@ export interface ClueDef {
   title: string
   text: string
   kind?: 'plot' | 'fake' | 'hunch'
+  image?: string // картинка-предмет для карточки улики
 }
 
 export interface Suspect {

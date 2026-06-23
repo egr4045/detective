@@ -57,6 +57,7 @@ export const CLUES: Record<string, ClueDef> = {
     title: 'Подделанная подпись',
     text: 'Подпись патологоанатома в протоколе вскрытия подделана.',
     kind: 'plot',
+    image: '/assets/items/protocol.png',
   },
   staged: {
     title: 'Нет следов борьбы',
@@ -67,11 +68,13 @@ export const CLUES: Record<string, ClueDef> = {
     title: 'Билет в один конец',
     text: 'Вера купила билет и собрала чемодан. Она бежала из города.',
     kind: 'plot',
+    image: '/assets/items/ticket.png',
   },
   book: {
     title: '«Красная книга»',
     text: 'Капитан порта искал учётную книгу Веры — компромат на контрабанду.',
     kind: 'plot',
+    image: '/assets/items/redbook.png',
   },
   hunch: {
     title: 'Догадка',

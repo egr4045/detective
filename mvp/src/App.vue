@@ -214,8 +214,11 @@ function submitImprov() {
             <div class="via">вывод · {{ c.via === 'handoff' ? 'получен передачей' : c.via === 'combo' ? 'закрыт через комбо' : 'свой' }}</div>
           </div>
           <div v-for="c in game.boardClues" :key="c.id" class="clue" :class="c.kind">
-            <div class="ct">{{ c.title }}</div>
-            <div class="cx">{{ c.text }}</div>
+            <img v-if="c.image" :src="c.image" class="clue-thumb" alt="" @error="hideImg" />
+            <div class="clue-body">
+              <div class="ct">{{ c.title }}</div>
+              <div class="cx">{{ c.text }}</div>
+            </div>
           </div>
         </div>
 
@@ -231,6 +234,9 @@ function submitImprov() {
         </div>
       </div>
     </div>
+
+    <!-- ── Модалка головоломки ───────────────────────────────── -->
+    <PuzzleModal v-if="game.puzzleOpen" :node-id="game.puzzleOpen" />
 
     <!-- ── Модалка допроса ───────────────────────────────────── -->
     <div v-if="npcNode" class="overlay" @click.self="game.npcOpen = null">

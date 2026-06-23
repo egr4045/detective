@@ -49,4 +49,13 @@ export const SCENES: Record<string, Scene> = {
       { nodeId: 'c_photos', x: 16, y: 56, w: 36, h: 32, label: 'Тело на камнях' },
     ],
   },
+  // Полицейский участок (вторая локация Детектива). c_captain скрыт до передачи —
+  // его хотспот сам появится (v-show по game.nodesHere).
+  precinct: {
+    layers: imgLayers('precinct'),
+    hotspots: [
+      { nodeId: 'c_records', x: 36, y: 52, w: 28, h: 26, label: 'Дело Веры' },
+      { nodeId: 'c_captain', x: 60, y: 36, w: 20, h: 46, label: 'Капитан' },
+    ],
+  },
 }

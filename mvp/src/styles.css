@@ -119,6 +119,12 @@ button.danger { border-color: var(--red); color: var(--red); }
   background: var(--paper); color: var(--paper-ink);
   border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;
   box-shadow: 0 1px 0 #00000040;
+  display: flex; gap: 9px; align-items: flex-start;
+}
+.clue-body { flex: 1; min-width: 0; }
+.clue-thumb {
+  width: 50px; height: 50px; flex: 0 0 auto; object-fit: cover;
+  border-radius: 4px; border: 1px solid #00000033; filter: grayscale(0.15) contrast(1.05);
 }
 .clue .ct { font-weight: 700; font-size: 13px; }
 .clue .cx { font-size: 12px; opacity: .85; }
