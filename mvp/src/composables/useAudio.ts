@@ -57,6 +57,10 @@ function burst(dur: number, freq: number, gain = 0.3, q = 1, type: BiquadFilterT
   } catch { /* */ }
 }
 
+function chord(freqs: number[], dur: number, gain = 0.08, type: OscillatorType = 'sine') {
+  freqs.forEach((f) => tone(f, dur, type, gain))
+}
+
 // ── палитра sfx (события ленты) ──────────────────────────────────────────────
 const sfx = {
   click: () => tone(880, 0.04, 'square', 0.06),
@@ -70,11 +74,19 @@ const sfx = {
   page: () => burst(0.22, 3200, 0.13, 0.7, 'highpass'),
   step: () => burst(0.14, 160, 0.22, 0.8, 'lowpass'),
   stinger: () => { tone(70, 1.3, 'sawtooth', 0.16); tone(104, 1.3, 'sawtooth', 0.1) },
+  // музыкальные биты (VIS-3)
+  lockIn: () => { tone(659, 0.12, 'triangle', 0.12); setTimeout(() => tone(988, 0.34, 'triangle', 0.12), 95) },
+  win: () => {
+    chord([196, 294, 392], 1.8, 0.06)            // тёплый аккорд-подложка
+    setTimeout(() => tone(392, 0.5, 'triangle', 0.1, 587), 220)
+    setTimeout(() => chord([262, 330, 392, 523], 2.4, 0.05), 950) // разрешение
+  },
+  wrong: () => { tone(150, 0.6, 'sawtooth', 0.13, 112); tone(159, 0.6, 'sawtooth', 0.07) },
 }
 
 const EVENT_SFX: Record<string, () => void> = {
-  roll: sfx.dice, clue: sfx.clue, conclusion: sfx.reveal, combo: sfx.stamp,
-  handoff: sfx.stamp, puzzle: sfx.clue, improv: sfx.click, accuse: sfx.stinger,
+  roll: sfx.dice, clue: sfx.clue, conclusion: sfx.reveal, combo: sfx.lockIn,
+  handoff: sfx.lockIn, puzzle: sfx.clue, improv: sfx.click, accuse: sfx.stinger,
   enter: sfx.step, phase: sfx.reveal,
 }
 function play(eventType: string) { EVENT_SFX[eventType]?.() }

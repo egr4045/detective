@@ -13,6 +13,7 @@ import { useAudio } from './composables/useAudio'
 
 const game = useGame()
 const improvText = ref('')
+const revealText = ref('') // печатная развязка в финале
 
 // ── Звук (VIS-0): старт по первому жесту + sfx на события ленты ──────────────
 const audio = useAudio()
@@ -22,6 +23,18 @@ function toggleMute() {
   audio.setMuted(muted.value)
 }
 function hideImg(e: Event) { (e.target as HTMLImageElement).style.display = 'none' }
+
+let typeTimer: number | undefined
+function typeReveal() {
+  const full = game.final.reveal
+  revealText.value = ''
+  let i = 0
+  clearInterval(typeTimer)
+  typeTimer = window.setInterval(() => {
+    revealText.value = full.slice(0, ++i)
+    if (i >= full.length) clearInterval(typeTimer)
+  }, 18)
+}
 
 onMounted(() => {
   audio.setLocation(game.currentLoc.id)
@@ -42,6 +55,10 @@ onMounted(() => {
       seen = len
     },
   )
+
+  // финальные биты (VIS-3)
+  watch(() => game.won, (w) => { if (w === 'win') { audio.sfx.win(); typeReveal() } })
+  watch(() => game.accuseMsg, (m) => { if (m) audio.sfx.wrong() })
 })
 
 const npcNode = computed<GameNode | null>(() => (game.npcOpen ? NODES[game.npcOpen] : null))
@@ -296,8 +313,12 @@ function submitImprov() {
     <!-- ── Победа ────────────────────────────────────────────── -->
     <div v-if="game.won === 'win'" class="overlay win">
       <div class="modal">
+        <div class="victim">
+          <img src="/assets/characters/vera.png" class="victim-photo" alt="" @error="hideImg" />
+          <div class="victim-cap">Вера Лэнг<br /><span>1920 — 1948</span></div>
+        </div>
         <h2 style="color: var(--green)">Дело раскрыто</h2>
-        <p class="reveal">{{ game.final.reveal }}</p>
+        <p class="reveal">{{ revealText }}<span v-if="revealText.length < game.final.reveal.length" class="caret">▌</span></p>
         <button class="primary" @click="game.reset()">Сыграть заново</button>
       </div>
     </div>
