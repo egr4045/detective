@@ -4,6 +4,7 @@ import type {
   ConclusionState,
   GameEvent,
   GameNode,
+  ImprovReq,
   OutcomeTier,
   RollResult,
   SkillKey,
@@ -46,6 +47,10 @@ interface State {
   accuseMsg: string | null
   _seq: number
   rollTick: number // ++ на каждый бросок — триггер анимации кубика
+  // M6: дашборд мастера
+  gmMode: boolean
+  improvQueue: ImprovReq[]
+  lastActivity: Record<string, number> // нить -> ts последнего события (стак-детектор)
 }
 
 export const useGame = defineStore('game', {
@@ -67,6 +72,9 @@ export const useGame = defineStore('game', {
     accuseMsg: null,
     _seq: 0,
     rollTick: 0,
+    gmMode: false,
+    improvQueue: [],
+    lastActivity: {},
   }),
 
   getters: {
@@ -114,12 +122,23 @@ export const useGame = defineStore('game', {
     canAccuse(state): boolean {
       return FINAL.needConclusions.every((id) => state.conclusions[id]?.status === 'passed')
     },
+    // M6: для ручных действий мастера
+    hiddenNodes(state): GameNode[] {
+      return Object.values(NODES).filter((n) => n.hidden && !state.revealed[n.id])
+    },
+    ungrantedClues(state): string[] {
+      return Object.keys(CLUES).filter((id) => !state.clues[id])
+    },
+    pendingImprov(state): ImprovReq[] {
+      return state.improvQueue.filter((r) => r.status === 'pending' || r.status === 'rolled')
+    },
   },
 
   actions: {
     // ── служебное ──────────────────────────────────────────────────────────
     log(threadId: string, type: GameEvent['type'], text: string) {
       this.events.push({ id: ++this._seq, threadId, type, text })
+      this.lastActivity[threadId] = Date.now()
     },
     flash(msg: string) {
       this.toast = msg
@@ -278,21 +297,53 @@ export const useGame = defineStore('game', {
     openImprov() {
       this.improvOpen = true
     },
+    // Игрок шлёт запрос → он попадает в очередь мастера (M6), а не авто-решается.
     submitImprov(text: string) {
       const t = this.activeThread
-      this.log(t, 'improv', `Запрос мастеру: «${text || '...'}»`)
-      // Мастер (авто) назначает DC 12 и лучший навык игрока.
-      const best = (Object.keys(THREADS[t].skills) as SkillKey[]).reduce((a, b) =>
-        THREADS[t].skills[b] > THREADS[t].skills[a] ? b : a,
-      )
-      const res = this.roll(best, 12, t, 'Импровизация (DC 12)')
-      if (this.isGood(res.tier)) {
-        this.giveClue('hunch', t)
-        this.flash('Импровизация удалась — догадка на доске.')
-      } else {
-        this.flash('Импровизация не сработала.')
-      }
+      this.improvQueue.push({ id: ++this._seq, threadId: t, text: text || '…', status: 'pending' })
+      this.log(t, 'improv', `Запрос мастеру: «${text || '…'}»`)
+      this.flash('Запрос отправлен мастеру.')
       this.improvOpen = false
+    },
+
+    // ── M6: дашборд мастера ──────────────────────────────────────────────────
+    toggleGm() { this.gmMode = !this.gmMode },
+    gmRollImprov(id: number, skill: SkillKey, dc: number) {
+      const req = this.improvQueue.find((r) => r.id === id)
+      if (!req || req.status !== 'pending') return
+      const res = this.roll(skill, dc, req.threadId, `Импровизация: «${req.text}»`)
+      req.roll = res
+      req.outcome = this.isGood(res.tier) ? 'success' : 'fail'
+      req.status = 'rolled'
+    },
+    gmApplyImprov(id: number, clueId: string) {
+      const req = this.improvQueue.find((r) => r.id === id)
+      if (!req || req.status !== 'rolled') return
+      if (req.outcome === 'success') {
+        this.giveClue(clueId || 'hunch', req.threadId)
+        this.log('gm', 'gm', `Мастер применил импровизацию → ${THREADS[req.threadId].name}`)
+      }
+      req.status = 'applied'
+    },
+    gmDismissImprov(id: number) {
+      const req = this.improvQueue.find((r) => r.id === id)
+      if (req) req.status = 'dismissed'
+    },
+    gmReveal(nodeId: string) {
+      if (!NODES[nodeId]) return
+      this.revealed[nodeId] = true
+      this.log('gm', 'gm', `Мастер открыл узел: ${NODES[nodeId].name}`)
+      this.flash(`Открыт узел: ${NODES[nodeId].name}`)
+    },
+    gmGrantClue(clueId: string, threadId: string) {
+      if (!CLUES[clueId] || !threadId) return
+      this.giveClue(clueId, threadId)
+      this.log('gm', 'gm', `Мастер выдал «${CLUES[clueId].title}» → ${THREADS[threadId].name}`)
+    },
+    gmBroadcast(text: string) {
+      if (!text) return
+      this.log('gm', 'gm', `📢 ${text}`)
+      this.flash(`Объявление: ${text}`)
     },
 
     // ── M10: обвинение / победа ──────────────────────────────────────────────

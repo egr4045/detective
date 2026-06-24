@@ -112,3 +112,13 @@ export interface ConclusionState {
   status: 'formed' | 'passed' | 'handed'
   via?: 'solo' | 'combo' | 'handoff'
 }
+
+// M6: запрос игрока на импровизацию, который мастер разрешает в дашборде.
+export interface ImprovReq {
+  id: number
+  threadId: string
+  text: string
+  status: 'pending' | 'rolled' | 'applied' | 'dismissed'
+  roll?: RollResult
+  outcome?: 'success' | 'fail'
+}

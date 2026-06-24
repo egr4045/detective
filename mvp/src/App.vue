@@ -8,6 +8,7 @@ import PuzzleModal from './components/PuzzleModal.vue'
 import AtmosphereFX from './components/AtmosphereFX.vue'
 import Dice from './components/Dice.vue'
 import SceneStage from './components/SceneStage.vue'
+import GmDashboard from './components/GmDashboard.vue'
 import { SCENES } from './data/scenes'
 import { useAudio } from './composables/useAudio'
 
@@ -89,27 +90,35 @@ function submitImprov() {
         <span class="sub">MVP механик · работает на моках · переключайте нити для комбо/передачи</span>
       </div>
 
-      <div class="tabs">
-        <button
-          v-for="t in game.threads"
-          :key="t.id"
-          class="tab"
-          :class="{ active: game.activeThread === t.id }"
-          @click="game.setThread(t.id)"
-        >
-          <span class="dot" :style="{ background: t.color }"></span>{{ t.name }}
-        </button>
-      </div>
+      <template v-if="!game.gmMode">
+        <div class="tabs">
+          <button
+            v-for="t in game.threads"
+            :key="t.id"
+            class="tab"
+            :class="{ active: game.activeThread === t.id }"
+            @click="game.setThread(t.id)"
+          >
+            <span class="dot" :style="{ background: t.color }"></span>{{ t.name }}
+          </button>
+        </div>
+        <span class="phase">{{ game.phase }}</span>
+        <button class="primary" :disabled="!game.canAccuse" @click="game.openAccuse()">Обвинение</button>
+      </template>
+      <span v-else class="phase">🎩 Режим мастера</span>
 
-      <span class="phase">{{ game.phase }}</span>
-      <button class="primary" :disabled="!game.canAccuse" @click="game.openAccuse()">Обвинение</button>
+      <button class="mute" @click="game.toggleGm()" :title="game.gmMode ? 'К игроку' : 'Дашборд мастера'">
+        {{ game.gmMode ? '🎮' : '🎩' }}
+      </button>
       <button class="mute" @click="toggleMute()" :title="muted ? 'Включить звук' : 'Выключить звук'">
         {{ muted ? '🔇' : '🔊' }}
       </button>
       <button @click="game.reset()" title="Сбросить прохождение">⟲</button>
     </header>
 
-    <div class="grid">
+    <GmDashboard v-if="game.gmMode" />
+
+    <div v-else class="grid">
       <!-- ── Игровая область активной нити ─────────────────────── -->
       <div>
         <div class="panel">
